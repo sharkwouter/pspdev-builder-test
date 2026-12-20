@@ -3,6 +3,7 @@ import os
 import subprocess
 from dataclasses import dataclass, field
 from glob import iglob
+import json
 
 
 @dataclass
@@ -163,7 +164,7 @@ def main() -> None:
             if dependency in updated_packages and dependency not in packages_to_build:
                 packages_to_build.append(dependency)
 
-    print(" ".join([p.path for p in packages_to_build]))
+    print(json.dumps([p.path for p in packages_to_build]))
 
 
 if __name__ == "__main__":
