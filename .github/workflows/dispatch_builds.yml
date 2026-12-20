@@ -18,6 +18,8 @@ jobs:
       - name: Generate Build List
         id: set-matrix
         run: |
+          set -eo pipefail
+          chown -R builder .
           echo "build_list=$(sudo -u builder ./.github/scripts/get_build_order.py)" >> $GITHUB_OUTPUT
           cat $GITHUB_OUTPUT
     outputs:
