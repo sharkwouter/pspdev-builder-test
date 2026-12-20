@@ -67,7 +67,7 @@ def parse_package_info(package_path: str) -> Package | None:
     provides = []
     arch = []
     result = subprocess.run(
-        ["psp-makepkg", "--printsrcinfo", "--asroot"],
+        ["makepkg", "--printsrcinfo"],
         cwd=package_path,
         check=True,
         capture_output=True,
@@ -107,8 +107,7 @@ def parse_package_info(package_path: str) -> Package | None:
 
 def get_repo_packages() -> list[Package]:
     packages = []
-    subprocess.run(["psp-pacman", "-Sy"], check=True, capture_output=True)
-    result = subprocess.run(["psp-pacman", "-Sl"], check=True, capture_output=True)
+    result = subprocess.run(["pacman", "-Sl"], check=True, capture_output=True)
     for line in result.stdout.decode(encoding="utf-8").splitlines():
         if line.count(" ") > 2:
             line = " ".join(line.split(" ", 3)[0:3])
@@ -128,7 +127,7 @@ def get_repo_packages() -> list[Package]:
 def get_package_paths() -> list[str]:
     package_paths = []
     for file_path in iglob(
-        "*/*/PSPBUILD", root_dir=os.getcwd(), recursive=True, include_hidden=False
+        "*/*/PKGBUILD", root_dir=os.getcwd(), recursive=True, include_hidden=False
     ):
         package_paths.append(os.path.dirname(file_path))
     return package_paths

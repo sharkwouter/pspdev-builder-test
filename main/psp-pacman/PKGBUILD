@@ -1,17 +1,14 @@
-pkgname=psv-pacman
+pkgname=psp-pacman
 pkgver=7.1.0
-pkgrel=4
-pkgdesc="The package manager for the PSVITADEV SDK."
+pkgrel=1
+pkgdesc="The package manager for the PSPDEV SDK."
 arch=(
-  "alpine_x86_64"
-  "ubuntu_x86_64"
-  "ubuntu_aarch64"
-  "debian_x86_64"
-  "fedora_x86_64"
+  "linux_x86_64"
+  "linux_aarch64"
   "macos_x86_64"
   "macos_arm64"
 )
-url="https://github.com/psvitadev/psv-pacman"
+url="https://github.com/pspdev/psp-pacman"
 license=('GPL-2.0-only')
 groups=()
 depends=()
@@ -27,8 +24,8 @@ source=(
   "pacman-${pkgver}-add-asroot-option.patch"
   "pacman-${pkgver}-macos-fix.patch"
   "get-arch"
-  "psv-makepkg"
-  "psv-pacman"
+  "psp-makepkg"
+  "psp-pacman"
 )
 sha256sums=(
   "1090f680958a73dc1f443a1eb919bd2ad77b3caff38e92e9737dec100c647bc9"
@@ -53,18 +50,18 @@ prepare() {
   patch -p1 < "../pacman-${pkgver}-macos-fix.patch"
 
   ## Fix some lines in the scripts which have hardcoded paths
-  find ./ -type f -name "*.in" -exec sed -i -e "s#LIBRARY=\${LIBRARY:-'@libmakepkgdir@'}#LIBRARY=\${LIBRARY:-\"\${PSVITADEV}/share/makepkg\"}#g" {} \;
-  find ./ -type f -name "*.in" -exec sed -i -e "s#declare -r confdir='@sysconfdir@'#declare -r confdir=\"\${PSVITADEV}/etc\"#g" {} \;
-  find ./ -type f -name "*.in" -exec sed -i -e "s#export TEXTDOMAINDIR='@localedir@'#export TEXTDOMAINDIR=\"\${PSVITADEV}/share/locale\"#g" {} \;
-  find ./ -type f -name "*.in" -exec sed -i -e "s#'@libmakepkgdir@'#\${PSVITADEV}/share/makepkg#g" {} \;
-  find ./ -type f -name "*.in" -exec sed -i -e "s#@libmakepkgdir@#\${PSVITADEV}/share/makepkg#g" {} \;
+  find ./ -type f -name "*.in" -exec sed -i -e "s#LIBRARY=\${LIBRARY:-'@libmakepkgdir@'}#LIBRARY=\${LIBRARY:-\"\${PSPDEV}/share/makepkg\"}#g" {} \;
+  find ./ -type f -name "*.in" -exec sed -i -e "s#declare -r confdir='@sysconfdir@'#declare -r confdir=\"\${PSPDEV}/etc\"#g" {} \;
+  find ./ -type f -name "*.in" -exec sed -i -e "s#export TEXTDOMAINDIR='@localedir@'#export TEXTDOMAINDIR=\"\${PSPDEV}/share/locale\"#g" {} \;
+  find ./ -type f -name "*.in" -exec sed -i -e "s#'@libmakepkgdir@'#\${PSPDEV}/share/makepkg#g" {} \;
+  find ./ -type f -name "*.in" -exec sed -i -e "s#@libmakepkgdir@#\${PSPDEV}/share/makepkg#g" {} \;
 }
 
 build() {
   cd "pacman-v${pkgver}"
 
   meson build -Dprefix="${pkgdir}" --buildtype=release \
-    -Ddefault_library=static  -Dbuildscript=VITABUILD \
+    -Ddefault_library=static \
     -Droot-dir="${pkgdir}" -Dsysconfdir="etc" -Dmakepkg-template-dir="share/makepkg-template" -Dbindir="share/pacman/bin" -Dlocalstatedir="var" \
     -Ddoc=disabled -Di18n=false -Dbash-completions-dir="share/bash-completion/completions"
   cd build

@@ -11,15 +11,14 @@ permissions:
 jobs:
   generate_build_list:
     runs-on: ubuntu-latest
-    container: pspdev/pspdev:latest
+    container: ghcr.io/sharkwouter/repo-bootstrap-container:latest
     steps:
       - name: Checkout
         uses: actions/checkout@v7
       - name: Generate Build List
         id: set-matrix
         run: |
-          apk add python3
-          echo "build_list=$(./.github/scripts/get_build_order.py)" >> $GITHUB_OUTPUT
+          echo "build_list=$(sudo -u nobody ./.github/scripts/get_build_order.py)" >> $GITHUB_OUTPUT
           cat $GITHUB_OUTPUT
     outputs:
       build_list: ${{ steps.set-matrix.outputs.build_list }}

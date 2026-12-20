@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+
+KERNEL="$(uname -s| tr '[:upper:]' '[:lower:]')"
+ARCH="$(uname -m)"
+
+echo "${KERNEL}_${ARCH}"

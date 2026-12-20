@@ -8,7 +8,7 @@ jobs:
   build_package:
     name: Build Package ${{ github.event.client_payload.package }}
     runs-on: ubuntu-latest
-    container: pspdev/pspdev:latest
+    container: ghcr.io/sharkwouter/repo-bootstrap-container:latest
     steps:
       - name: Checkout Package Directory
         uses: actions/checkout@v7
@@ -16,11 +16,14 @@ jobs:
           ref: ${{ github.event.client_payload.ref }}
           sparse-checkout:
             ${{ github.event.client_payload.package }}
+            repos.conf
       - name: Build Package
         run: |
-          psp-pacman -Syu --noconfirm --noprogressbar
+          echo repos.conf >> /etc/pacman.conf
+          pacman -Syu --noconfirm --noprogressbar || echo "Could not update packages"
+          chown builder ${{ github.event.client_payload.package }}
           cd ${{ github.event.client_payload.package }}
-          psp-makepkg --syncdeps i --noconfirm --noprogressbar --asroot
+          sudo -u builder makepkg --syncdeps --install --noconfirm --noprogressbar
       - name: Upload Artifact
         uses: actions/upload-artifact@v7
         with:
