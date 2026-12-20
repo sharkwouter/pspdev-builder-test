@@ -6,6 +6,7 @@ on:
 
 jobs:
   build_package:
+    name: Build Package ${{ github.event.client_payload.package }}
     runs-on: ubuntu-latest
     container: pspdev/pspdev:latest
     steps:
