@@ -16,7 +16,7 @@ source=(
   "https://gitlab.archlinux.org/pacman/pacman/-/archive/v${pkgver}/pacman-v${pkgver}.tar.gz"
   "makepkg.conf"
   "pacman.conf"
-  "pacman-${pkgver}-psv-strip.patch"
+  "pacman-${pkgver}-psp-strip.patch"
   "pacman-${pkgver}-rootless.patch"
   "pacman-${pkgver}-add-asroot-option.patch"
   "pacman-${pkgver}-macos-fix.patch"
@@ -41,7 +41,7 @@ prepare() {
   cd "pacman-v${pkgver}"
 
   # Apply patches
-  patch -p1 < "../pacman-${pkgver}-psv-strip.patch"
+  patch -p1 < "../pacman-${pkgver}-psp-strip.patch"
   patch -p1 < "../pacman-${pkgver}-rootless.patch"
   patch -p1 < "../pacman-${pkgver}-add-asroot-option.patch"
   patch -p1 < "../pacman-${pkgver}-macos-fix.patch"
@@ -76,14 +76,14 @@ package() {
   install -m 644 ../pacman.conf "${pkgdir}/etc/pacman.conf"
 
   mkdir  -m 755 -p "${pkgdir}/bin/"
-  install -m 755 ../psv-pacman "${pkgdir}/bin/psv-pacman"
-  install -m 755 ../psv-makepkg "${pkgdir}/bin/psv-makepkg"
+  install -m 755 ../psp-pacman "${pkgdir}/bin/psp-pacman"
+  install -m 755 ../psp-makepkg "${pkgdir}/bin/psp-makepkg"
   install -m 755 ../get-arch "${pkgdir}/share/pacman/bin/get-arch"
 
   mkdir -m 755 -p "$pkgdir/share/licenses/$pkgname"
   install -m 644 COPYING "$pkgdir/share/licenses/$pkgname"
 
-  # Add empty directories which psv-pacman will use
+  # Add empty directories which psp-pacman will use
   mkdir -m 755 -p "${pkgdir}/etc/pacman.d/gnupg/"
   mkdir -m 755 -p "${pkgdir}/var/log/"
   mkdir -m 755 -p "${pkgdir}/etc/pacman.d/hooks"
