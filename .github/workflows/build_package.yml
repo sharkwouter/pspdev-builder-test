@@ -20,7 +20,7 @@ jobs:
       - name: Build Package
         run: |
           ls -R
-          echo repos.conf >> /etc/pacman.conf
+          cat repos.conf >> /etc/pacman.conf
           pacman -Syu --noconfirm --noprogressbar || echo "Could not update packages"
           chown -R builder ${{ github.event.client_payload.package }}
           cd ${{ github.event.client_payload.package }}
