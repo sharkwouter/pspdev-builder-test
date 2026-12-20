@@ -3,10 +3,7 @@ pkgver=20250614
 pkgrel=1
 pkgdesc="GCC and G++ compilers for PSP."
 arch=(
-  "linux_x86_64"
-  "linux_aarch64"
-  "macos_x86_64"
-  "macos_arm64"
+  "x86_64"
 )
 url="https://pspdev.github.io/"
 license=('GPL-3.0-or-later WITH GCC-exception-3.1')
