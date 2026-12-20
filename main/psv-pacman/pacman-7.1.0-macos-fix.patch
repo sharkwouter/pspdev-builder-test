@@ -1,0 +1,30 @@
+diff -ur pacman-v7.1.0/scripts/repo-add.sh.in pacman-v7.1.0-b/scripts/repo-add.sh.in
+--- pacman-v7.1.0/scripts/repo-add.sh.in	2025-11-01 12:05:29.000000000 +0100
++++ pacman-v7.1.0-b/scripts/repo-add.sh.in	2026-08-10 17:42:25.821550763 +0200
+@@ -271,7 +271,7 @@
+ 			error "$(gettext "Cannot use armored signatures for packages: %s")" "$pkgfile.sig"
+ 			return 1
+ 		fi
+-		pgpsigsize=$(wc -c < "$pkgfile.sig")
++		pgpsigsize=$(wc -c < "$pkgfile.sig" | tr -d ' ')
+ 		if (( pgpsigsize > 16384 )); then
+ 			error "$(gettext "Invalid package signature file '%s'.")" "$pkgfile.sig"
+ 			return 1
+@@ -280,7 +280,7 @@
+ 		pgpsig=$(base64 "$pkgfile.sig" | tr -d '\n')
+ 	fi
+ 
+-	csize=$(wc -c < "$pkgfile")
++	csize=$(wc -c < "$pkgfile" | tr -d ' ')
+ 
+ 	# compute checksums
+ 	msg2 "$(gettext "Computing checksums...")"
+diff -ur pacman-v7.1.0/scripts/libmakepkg/util/dirsize.sh.in pacman-v7.1.0-b/scripts/libmakepkg/util/dirsize.sh.in--- pacman-v7.1.0/scripts/libmakepkg/util/dirsize.sh.in	2026-12-09 09:16:13
++++ pacman-v7.1.0-b/scripts/libmakepkg/util/dirsize.sh.in	2026-12-09 09:03:04
+@@ -37,5 +37,5 @@
+ 				cat "$file"
+ 			fi
+ 		done < <(find . -type f -links +1 -exec @INODECMD@ {} + 2>/dev/null)
+-	} | wc -c
++	} | wc -c | tr -d ' '
+ }
