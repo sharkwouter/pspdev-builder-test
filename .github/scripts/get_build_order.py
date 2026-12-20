@@ -67,7 +67,7 @@ def parse_package_info(package_path: str) -> Package | None:
     provides = []
     arch = []
     result = subprocess.run(
-        ["psp-makepkg", "--printsrcinfo"],
+        ["psp-makepkg", "--printsrcinfo", "--asroot"],
         cwd=package_path,
         check=True,
         capture_output=True,
