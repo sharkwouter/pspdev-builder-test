@@ -18,6 +18,7 @@ jobs:
       - name: Generate Build List
         id: set-matrix
         run: |
+          apk add python3
           echo "build_list=$(./.github/scripts/get_build_order.py)" >> $GITHUB_OUTPUT
           cat $GITHUB_OUTPUT
     outputs:
