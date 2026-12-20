@@ -107,7 +107,10 @@ def parse_package_info(package_path: str) -> Package | None:
 
 def get_repo_packages() -> list[Package]:
     packages = []
-    result = subprocess.run(["pacman", "-Sl"], check=True, capture_output=True)
+    try:
+        result = subprocess.run(["pacman", "-Sl"], check=True, capture_output=True)
+    except subprocess.CalledProcessError:
+        return []
     for line in result.stdout.decode(encoding="utf-8").splitlines():
         if line.count(" ") > 2:
             line = " ".join(line.split(" ", 3)[0:3])

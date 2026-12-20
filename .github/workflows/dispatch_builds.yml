@@ -18,7 +18,7 @@ jobs:
       - name: Generate Build List
         id: set-matrix
         run: |
-          echo "build_list=$(sudo -u nobody ./.github/scripts/get_build_order.py)" >> $GITHUB_OUTPUT
+          echo "build_list=$(sudo -u builder ./.github/scripts/get_build_order.py)" >> $GITHUB_OUTPUT
           cat $GITHUB_OUTPUT
     outputs:
       build_list: ${{ steps.set-matrix.outputs.build_list }}
