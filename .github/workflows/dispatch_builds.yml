@@ -20,7 +20,7 @@ jobs:
         run: |
           chown -R builder .
           BUILD_LIST="$(sudo -u builder ./.github/scripts/get_build_order.py)"
-          if [ -n "${BUILD_LIST}" ]; then
+          if [ -z "${BUILD_LIST}" ]; then
             echo "Error: Unable to get build list"
             exit 1
           fi
