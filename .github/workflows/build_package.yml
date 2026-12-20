@@ -19,9 +19,10 @@ jobs:
             repos.conf
       - name: Build Package
         run: |
+          ls -R
           echo repos.conf >> /etc/pacman.conf
           pacman -Syu --noconfirm --noprogressbar || echo "Could not update packages"
-          chown builder ${{ github.event.client_payload.package }}
+          chown -R builder ${{ github.event.client_payload.package }}
           cd ${{ github.event.client_payload.package }}
           sudo -u builder makepkg --syncdeps --install --noconfirm --noprogressbar
       - name: Upload Artifact
