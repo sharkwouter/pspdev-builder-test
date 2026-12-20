@@ -18,9 +18,13 @@ jobs:
       - name: Generate Build List
         id: set-matrix
         run: |
-          set -eo pipefail
           chown -R builder .
-          echo "build_list=$(sudo -u builder ./.github/scripts/get_build_order.py)" >> $GITHUB_OUTPUT
+          BUILD_LIST="$(sudo -u builder ./.github/scripts/get_build_order.py)"
+          if [ -n "${BUILD_LIST}" ]; then
+            echo "Error: Unable to get build list"
+            exit 1
+          fi
+          echo "build_list=${BUILD_LIST}" >> $GITHUB_OUTPUT
           cat $GITHUB_OUTPUT
     outputs:
       build_list: ${{ steps.set-matrix.outputs.build_list }}
