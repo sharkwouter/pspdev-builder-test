@@ -1,0 +1,26 @@
+name: Build Package
+
+on:
+  repository_dispatch:
+    types: [build_package]
+
+jobs:
+  build_package:
+    runs-on: ubuntu-latest
+    container: pspdev/pspdev:latest
+    steps:
+      - name: Checkout Package Directory
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.client_payload.ref }}
+          sparse-checkout:
+            ${{ github.event.client_payload.package }}
+      - name: Build Package
+        run: |
+          psp-pacman -Syu --noconfirm --noprogressbar
+          cd ${{ github.event.client_payload.package }}
+          psp-makepkg --syncdeps i --noconfirm --noprogressbar --asroot
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v7
+        with:
+          path: ${{ github.event.client_payload.package }}

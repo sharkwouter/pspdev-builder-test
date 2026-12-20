@@ -1,0 +1,32 @@
+pkgname=libpspav
+pkgver=r15
+pkgrel=2
+pkgdesc="Native audio and video playback library for MP3, AT3, PMF and MPS formats"
+arch=(any)
+url="https://github.com/pspdev/libpspav"
+license=('MIT')
+groups=('psp-libraries')
+depends=('libpspvram')
+makedepends=()
+optdepends=()
+source=("git+https://github.com/pspdev/${pkgname}.git#commit=6dd1f9fb535614c708b57cc2d3d46dd8656a49f7")
+sha256sums=('SKIP')
+
+build() {
+    cd "${pkgname}"
+    make
+}
+
+package() {
+    cd "${pkgname}"
+    # make install isn't usable for pspav, so we're installing manually
+    mkdir -m 755 -p "${pkgdir}/psp/lib"
+    install -m 644 "libpspav.a" "${pkgdir}/psp/lib"
+
+    mkdir -m 755 -p "${pkgdir}/psp/include/pspav/"
+    install -m 644 include/* "${pkgdir}/psp/include/pspav"
+
+    mkdir -m 755 -p "${pkgdir}/psp/share/licenses/${pkgname}"
+    install -m 644 LICENSE "${pkgdir}/psp/share/licenses/${pkgname}"
+}
+

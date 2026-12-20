@@ -1,0 +1,39 @@
+pkgname=sdl2-image
+pkgver=2.8.12
+pkgrel=2
+pkgdesc="A simple library to load images of various formats as SDL surfaces"
+arch=(any)
+url="https://wiki.libsdl.org/SDL2_image/FrontPage"
+license=('Zlib')
+groups=('psp-libraries')
+depends=('sdl2' 'libpng' 'jpeg')
+makedepends=()
+optdepends=()
+source=(
+    "https://github.com/libsdl-org/SDL_image/releases/download/release-${pkgver}/SDL2_image-${pkgver}.tar.gz"
+)
+sha256sums=(
+    "393f5efb50536ec13ca4f4affb69cc9966d3c3f969e6c5e701faddf9f9785381"
+)
+prepare() {
+    cd "${srcdir}/SDL2_image-${pkgver}"
+    sed -i '/^prefix=/s/=.*$/=${PSPDEV}\/psp/' SDL2_image.pc.in
+}
+
+build() {
+    cd "${srcdir}/SDL2_image-${pkgver}"
+    mkdir -p build && cd build
+    cmake -Wno-dev -DCMAKE_TOOLCHAIN_FILE="${PSPDEV}/psp/share/pspdev.cmake" -DCMAKE_INSTALL_PREFIX=/psp \
+        -DBUILD_SHARED_LIBS=OFF -DCMAKE_POSITION_INDEPENDENT_CODE=OFF -DSDL2IMAGE_DEPS_SHARED=OFF \
+        -DSDL2IMAGE_INSTALL=ON -DSDL2IMAGE_SAMPLES=OFF -DSDL2IMAGE_BACKEND_STB=OFF -DCMAKE_BUILD_TYPE=Release \
+        "${XTRA_OPTS[@]}" .. || { exit 1; }
+    make --quiet $MAKEFLAGS || { exit 1; }
+}
+
+package() {
+    cd "${srcdir}/SDL2_image-${pkgver}/build"
+    make --quiet DESTDIR="${pkgdir}" ${MAKEFLAGS} install
+
+    mv "${pkgdir}/psp/share/licenses/SDL2_image" "${pkgdir}/psp/share/licenses/${pkgname}"
+}
+

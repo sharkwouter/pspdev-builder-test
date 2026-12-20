@@ -1,0 +1,41 @@
+pkgname=sdl3
+pkgver=3.4.10
+pkgrel=2
+pkgdesc="A library designed to provide low level access to audio, input, and graphics hardware"
+arch=(any)
+url="https://wiki.libsdl.org/SDL3/FrontPage"
+license=('Zlib')
+groups=('psp-libraries')
+depends=('libpspvram' 'pspgl')
+makedepends=()
+optdepends=()
+provides=()
+source=(
+    "https://github.com/libsdl-org/SDL/releases/download/release-${pkgver}/SDL3-${pkgver}.tar.gz"
+)
+sha256sums=(
+    "12b34280415ec8418c864408b93d008a20a6530687ee613d60bfbd20411f2785"
+)
+
+prepare() {
+    cd "${srcdir}/SDL3-${pkgver}"
+    sed -i 's#@SDL_PKGCONFIG_PREFIX@#${PSPDEV}/psp#' cmake/sdl3.pc.in
+    sed -i 's#@LIBDIR_FOR_PKG_CONFIG@#${prefix}/lib#' cmake/sdl3.pc.in
+    sed -i 's#@INCLUDEDIR_FOR_PKG_CONFIG@#${prefix}\/include#' cmake/sdl3.pc.in
+}
+
+build() {
+    cd "${srcdir}/SDL3-${pkgver}"
+    mkdir -p build && cd build
+    cmake -Wno-dev -DCMAKE_TOOLCHAIN_FILE="${PSPDEV}/psp/share/pspdev.cmake" -DCMAKE_INSTALL_PREFIX=/psp \
+        -DBUILD_SHARED_LIBS=OFF -DSDL_TEST_LIBRARY=OFF "${XTRA_OPTS[@]}" -DCMAKE_BUILD_TYPE=Release \
+        .. || { exit 1; }
+    make --quiet $MAKEFLAGS || { exit 1; }
+}
+
+package() {
+    cd "${srcdir}/SDL3-${pkgver}/build"
+    make --quiet DESTDIR="${pkgdir}" $MAKEFLAGS install
+
+    mv "${pkgdir}/psp/share/licenses/SDL3" "${pkgdir}/psp/share/licenses/${pkgname}"
+}

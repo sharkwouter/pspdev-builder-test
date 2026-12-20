@@ -1,0 +1,55 @@
+pkgname=mbedtls
+pkgver=4.1.0
+pkgrel=1
+pkgdesc="Secure Socket Layer library"
+arch=(any)
+url="https://www.trustedfirmware.org/projects/mbed-tls/"
+license=('Apache-2.0')
+groups=('psp-libraries')
+depends=()
+optdepends=()
+makedepends=()
+source=(
+    "https://github.com/Mbed-TLS/mbedtls/releases/download/${pkgname}-${pkgver}/${pkgname}-${pkgver}.tar.bz2"
+    "${pkgname}-${pkgver}-PSP.patch"
+)
+sha256sums=(
+    "377a09cf8eb81b5fb2707045e5522d5489d3309fed5006c9874e60558fc81d10"
+    "SKIP"
+)
+
+prepare() {
+    cd "${pkgname}-${pkgver}"
+    patch -p1 < ../${pkgname}-${pkgver}-PSP.patch || { exit 1; }
+
+    cd pkgconfig
+    sed -i 's#@CMAKE_INSTALL_PREFIX@#${PSPDEV}/psp#' mbedcrypto.pc.in
+    sed -i 's#@PKGCONFIG_LIBDIR@#${prefix}/lib#' mbedcrypto.pc.in
+    sed -i 's#@PKGCONFIG_INCLUDEDIR@#${prefix}/include#' mbedcrypto.pc.in
+
+    sed -i 's#@CMAKE_INSTALL_PREFIX@#${PSPDEV}/psp#' mbedtls.pc.in
+    sed -i 's#@PKGCONFIG_LIBDIR@#${prefix}/lib#' mbedtls.pc.in
+    sed -i 's#@PKGCONFIG_INCLUDEDIR@#${prefix}/include#' mbedtls.pc.in
+
+    sed -i 's#@CMAKE_INSTALL_PREFIX@#${PSPDEV}/psp#' mbedx509.pc.in
+    sed -i 's#@PKGCONFIG_LIBDIR@#${prefix}/lib#' mbedx509.pc.in
+    sed -i 's#@PKGCONFIG_INCLUDEDIR@#${prefix}/include#' mbedx509.pc.in
+}
+
+build() {
+    cd "${pkgname}-${pkgver}"
+    mkdir -p build
+    cd build
+    cmake -Wno-dev -DCMAKE_TOOLCHAIN_FILE="${PSPDEV}/psp/share/pspdev.cmake" -DCMAKE_INSTALL_PREFIX="${pkgdir}/psp" \
+        -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+        -DCMAKE_BUILD_TYPE=Release -DENABLE_TESTING=FALSE -DENABLE_PROGRAMS=FALSE "${XTRA_OPTS[@]}" .. || { exit 1; }
+    make --quiet $MAKEFLAGS || { exit 1; }
+}
+
+package() {
+    cd "${pkgname}-${pkgver}/build"
+    make --quiet $MAKEFLAGS install
+    cd ..
+    mkdir -m 755 -p "${pkgdir}/psp/share/licenses/${pkgname}"
+    install -m 644 LICENSE "${pkgdir}/psp/share/licenses/${pkgname}"
+}

@@ -1,0 +1,29 @@
+pkgname=libintrafont
+pkgver=4.1
+pkgrel=3
+pkgdesc="A bitmap font library using the PSP's internal fonts (firmware pgf and bwfon files)"
+arch=(any)
+license=('CC-BY-SA-3.0')
+groups=('psp-libraries')
+url="https://github.com/pspdev/libintrafont"
+makedepends=()
+source=("git+https://github.com/pspdev/${pkgname}#commit=fd8aabd12dacbfe7b42a387e5beeb1c2a738ba26")
+sha256sums=('SKIP')
+
+build() {
+  cd $pkgname
+  make -f Makefile.psp release
+}
+
+package () {
+  cd "$pkgname"
+  mkdir -m 755 -p "$pkgdir/psp/lib" "$pkgdir/psp/include"
+  install -m 644 lib/libintrafont.a "$pkgdir/psp/lib/"
+  install -m 644 include/*.h "$pkgdir/psp/include/"
+
+  mkdir -m 755 -p "$pkgdir/psp/share/licenses/$pkgname"
+  install -m 644 LICENSE "$pkgdir/psp/share/licenses/$pkgname"
+
+  mkdir -m 755 -p "$pkgdir/psp/share/doc/$pkgname"
+  install -m 644 README.md "$pkgdir/psp/share/doc/$pkgname"
+}

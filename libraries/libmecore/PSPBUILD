@@ -1,0 +1,37 @@
+pkgname=libmecore
+reponame=psp-media-engine-custom-core
+pkgver=2.0.1
+pkgrel=2
+pkgdesc="Customized ME Core library for PSP"
+arch=(any)
+url="https://github.com/mcidclan/psp-media-engine-custom-core"
+license=('MIT')
+groups=('psp-libraries')
+depends=()
+makedepends=()
+source=("https://github.com/mcidclan/$reponame/archive/refs/tags/v${pkgver}.tar.gz")
+sha256sums=('7fdec101ffa8370c57e642199f85971ddd918dab4047dc94ecbfcac2785df06f')
+
+build() {
+  cd "$srcdir/$reponame-${pkgver}"
+  mkdir -p build
+  cd build
+  cmake ..
+  make
+}
+
+package() {
+  cd "$srcdir/$reponame-${pkgver}"
+
+  mkdir -p "$pkgdir/psp/lib"
+  install -m 644 build/libme-core.a "$pkgdir/psp/lib/"
+
+  mkdir -p "$pkgdir/psp/include/me-core-mapper"
+  install -m 644 *.h "$pkgdir/psp/include/me-core-mapper/"
+
+  mkdir -p "$pkgdir/psp/include/me-core-mapper/kernel"
+  install -m 644 kernel/*.h "$pkgdir/psp/include/me-core-mapper/kernel/"
+
+  mkdir -p "$pkgdir/psp/share/licenses/$pkgname"
+  install -m 644 LICENSE.md "$pkgdir/psp/share/licenses/$pkgname/LICENSE"
+}

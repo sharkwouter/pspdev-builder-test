@@ -1,0 +1,28 @@
+pkgname=opentri
+pkgver=r7.95b040d
+pkgrel=8
+pkgdesc="openTRI is a game engine for the PSP"
+arch=(any)
+url="https://github.com/fjtrujy/openTRI"
+license=('GPL-2.0-only')
+groups=('psp-libraries')
+depends=('zlib' 'freetype2')
+makedepends=()
+optdepends=()
+source=("git+https://github.com/fjtrujy/openTRI.git#commit=660f0c86f97c80fdf085e6e083d35a53828467cc")
+sha256sums=('SKIP')
+
+build() {
+    cd openTRI
+    PNG=1 FT=1 make
+}
+
+package() {
+    cd openTRI
+    mkdir -m 755 -p "$pkgdir/psp/lib"
+    make CP=cp MKDIR=mkdir DOXYGEN=doxygen PSPDIR="$pkgdir/psp" install
+
+    mkdir -m 755 -p "$pkgdir/psp/share/licenses/$pkgname"
+    install -m 644 LICENSE "$pkgdir/psp/share/licenses/$pkgname"
+}
+

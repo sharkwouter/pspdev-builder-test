@@ -1,0 +1,7 @@
+# Build files for packages
+*/*/*/
+*.gz
+*.xz
+*.zip
+*.bz2
+__pycache__/
