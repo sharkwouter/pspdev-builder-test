@@ -66,12 +66,15 @@ def parse_package_info(package_path: str) -> Package | None:
     depends = []
     provides = []
     arch = []
-    result = subprocess.run(
-        ["makepkg", "--printsrcinfo"],
-        cwd=package_path,
-        check=True,
-        capture_output=True,
-    )
+    try:
+        result = subprocess.run(
+            ["makepkg", "--printsrcinfo"],
+            cwd=package_path,
+            check=True,
+            capture_output=True,
+        )
+    except subprocess.CalledProcessError as e:
+        raise Exception(f"Failed to run makepkg with following output: {e.output}\nstderr: {e.stderr}") from e
     for line in result.stdout.splitlines():
         line = line.strip().decode(encoding="utf-8")
         try:
