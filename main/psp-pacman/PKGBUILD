@@ -3,7 +3,7 @@ pkgver=7.1.0
 pkgrel=1
 pkgdesc="The package manager for the PSPDEV SDK."
 arch=(
-  "x86_64""
+  "x86_64"
 )
 url="https://github.com/pspdev/psp-pacman"
 license=('GPL-2.0-only')
