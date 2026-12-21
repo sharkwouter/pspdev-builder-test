@@ -94,8 +94,8 @@ def parse_package_info(package_path: str) -> Package | None:
                 depends.append(value)
             if key == "provides":
                 provides.append(value)
-            if key == "provides":
-                provides.append(value)
+            if key == "arch":
+                arch.append(value)
 
     return Package(
         pkgname=pkgname,
