@@ -9,6 +9,9 @@ concurrency:
   cancel-in-progress: false
   queue: single
 
+permissions:
+  contents: write
+
 jobs:
   build_package:
     name: Build Package ${{ github.event.client_payload.package.pkgname }}
