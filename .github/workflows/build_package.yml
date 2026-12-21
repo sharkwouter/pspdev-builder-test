@@ -60,21 +60,21 @@ jobs:
         run: |
           cd ${{ github.event.client_payload.path }}
           ls -lR
-          curl -Lo \
+          curl -L -o testing.db.tar.gz \
           -H "Accept: application/vnd.github+json" \
           -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
           -H "X-GitHub-Api-Version: 2026-03-10" \
           https://api.github.com/repos/${{ github.repository }}/releases/testing/assets/testing.db || \
           echo "Could not download testing.db"
-          curl -Lo \
+          curl -L -o testing.files.tar.gz \
           -H "Accept: application/vnd.github+json" \
           -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
           -H "X-GitHub-Api-Version: 2026-03-10" \
-          https://api.github.com/repos/${{ github.repository }}/releases/testing/assets/testing.file || \
+          https://api.github.com/repos/${{ github.repository }}/releases/testing/assets/testing.files || \
           echo "Could not download testing.files"
 
           PACKAGE_FILE="$(sudo -u builder makepkg --packagelist | rev | cut -d'/' -f1 | rev)"
-          repo-add --prevent-downgrade testing.db "${PACKAGE_FILE}"
+          repo-add --prevent-downgrade testing.db.tar.gz "${PACKAGE_FILE}"
           curl -L \
           -X POST \
           -H "Accept: application/vnd.github+json" \
@@ -82,15 +82,15 @@ jobs:
           -H "X-GitHub-Api-Version: 2026-03-10" \
           -H "Content-Type: application/octet-stream" \
           "https://uploads.github.com/repos/${{ github.repository }}/releases/testing/assets?name=testing.db" \
-          --data-binary "@testing.db"
+          --data-binary "@testing.db.tar.gz"
           curl -L \
           -X POST \
           -H "Accept: application/vnd.github+json" \
           -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
           -H "X-GitHub-Api-Version: 2026-03-10" \
           -H "Content-Type: application/octet-stream" \
-          "https://uploads.github.com/repos/${{ github.repository }}/releases/testing/assets?name=testing.file" \
-          --data-binary "@testing.file"
+          "https://uploads.github.com/repos/${{ github.repository }}/releases/testing/assets?name=testing.files" \
+          --data-binary "@testing.files.tar.gz"
           curl -L \
           -X POST \
           -H "Accept: application/vnd.github+json" \
