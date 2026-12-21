@@ -19,13 +19,30 @@ jobs:
             repos.conf
       - name: Build Package
         run: |
-          ls -R
-          cat repos.conf >> /etc/pacman.conf
+          cat >> /etc/pacman.conf <<EOF
+          [testing]
+          SigLevel = Optional TrustAll
+          Server = https://github.com/${{ github.repository }}/latest/testing/
+          EOF
+
           pacman -Syu --noconfirm --noprogressbar || echo "Could not update packages"
           chown -R builder ${{ github.event.client_payload.package }}
-          cd ${{ github.event.client_payload.package }}
-          sudo -u builder makepkg --syncdeps --install --noconfirm --noprogressbar
+          sudo -u builder makepkg --syncdeps --install --noconfirm --noprogressbar --dir ${{ github.event.client_payload.package }}
       - name: Upload Artifact
         uses: actions/upload-artifact@v7
         with:
           path: ${{ github.event.client_payload.package }}
+      - name: Create release
+        if: github.event.client_payload.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: testing
+          name: Testing Repository
+          body: |
+            To use this release as a repository for the pacman package manager add the following lines to `/etc/pacman.conf`:
+            ```
+            [testing]
+            SigLevel = Optional TrustAll
+            Server = https://github.com/${{ github.repository }}/latest/testing/
+            ```
+            Then after running `pacman -Sy` packages can be installed from it using `pacman -S package`. List available packages with `pacman -Sl testing`.
