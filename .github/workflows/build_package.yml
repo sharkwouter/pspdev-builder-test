@@ -73,7 +73,7 @@ jobs:
           https://api.github.com/repos/${{ github.repository }}/releases/testing/assets/testing.file || \
           echo "Could not download testing.files"
 
-          PACKAGE_FILE="$(ls "${{ github.event.client_payload.pkgname }}-*.pkg.tar.*")"
+          PACKAGE_FILE="$(sudo -u builder makepkg --packagelist | rev | cut -d'/' -f1 | rev)"
           repo-add --prevent-downgrade testing.db "${PACKAGE_FILE}"
           curl -L \
           -X POST \
