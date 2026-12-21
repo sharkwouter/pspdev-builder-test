@@ -44,4 +44,4 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
           repository: ${{ github.repository }}
           event-type: build_package
-          client-payload: ${{ fromJson(matrix.package_json) }}
+          client-payload: ${{ toJson(matrix.package_json) }}
