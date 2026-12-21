@@ -6,6 +6,8 @@ on:
 
 concurrency:
   group: ${{ github.event.client_payload.ref }}
+  cancel-in-progress: false
+  queue: single
 
 jobs:
   build_package:
@@ -30,7 +32,8 @@ jobs:
 
           pacman -Syu --noconfirm --noprogressbar || echo "Could not update packages"
           chown -R builder ${{ github.event.client_payload.package.path }}
-          sudo -u builder makepkg --syncdeps --install --noconfirm --noprogressbar --dir ${{ github.event.client_payload.package.path }}
+          cd ${{ github.event.client_payload.package.path }}
+          sudo -u builder makepkg --syncdeps --install --noconfirm --noprogressbar
       - name: Upload Artifact
         uses: actions/upload-artifact@v7
         with:
