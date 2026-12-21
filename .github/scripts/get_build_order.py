@@ -175,6 +175,7 @@ def main() -> None:
             "path": package.path,
             "pkgname": package.pkgname,
             "arch": package.arch,
+            "ref": os.environ["GITHUB_REF"],
         })
 
     print(json.dumps(output))

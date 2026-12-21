@@ -35,7 +35,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        package: ${{ fromJson(needs.generate_build_list.outputs.build_list) }}
+        package_json: ${{ fromJson(needs.generate_build_list.outputs.build_list) }}
 
     steps:
       - name: Dispatch Build
@@ -44,4 +44,4 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
           repository: ${{ github.repository }}
           event-type: build_package
-          client-payload: '{"ref": "${{ github.ref}}", "sha": "${{ github.sha }}", "package": "${{ matrix.package }}"}'
+          client-payload: ${{ matrix.package_json }}
