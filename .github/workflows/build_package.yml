@@ -73,7 +73,7 @@ jobs:
           rm testing.files.tar.gz
 
           PACKAGE_FILE="$(sudo -u builder makepkg --packagelist | rev | cut -d'/' -f1 | rev)"
-          repo-add --prevent-downgrade testing.db.tar.gz "${PACKAGE_FILE}"
+          repo-add testing.db.tar.gz "${PACKAGE_FILE}"
           curl -L \
           -X POST \
           -H "Accept: application/vnd.github+json" \
