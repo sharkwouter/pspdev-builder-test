@@ -39,11 +39,11 @@ jobs:
 
     steps:
       - name: Print JSON
-        run: echo '${{ matrix.package_json }}'
+        run: echo '${{ fromJson(matrix.package_json) }}'
       - name: Dispatch Build
         uses: peter-evans/repository-dispatch@v4
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           repository: ${{ github.repository }}
           event-type: build_package
-          client-payload: ${{ matrix.package_json }}
+          client-payload: ${{ fromJson(matrix.package_json) }}
