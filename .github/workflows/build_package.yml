@@ -4,9 +4,12 @@ on:
   repository_dispatch:
     types: [build_package]
 
+concurrency:
+  group: ${{ github.event.client_payload.ref }}
+
 jobs:
   build_package:
-    name: Build Package ${{ github.event.client_payload.package }}
+    name: Build Package ${{ github.event.client_payload.package.pkgname }}
     runs-on: ubuntu-latest
     container: ghcr.io/sharkwouter/repo-bootstrap-container:latest
     steps:
@@ -15,7 +18,7 @@ jobs:
         with:
           ref: ${{ github.event.client_payload.ref }}
           sparse-checkout: |
-            ${{ github.event.client_payload.package }}
+            ${{ github.event.client_payload.package.path }}
             repos.conf
       - name: Build Package
         run: |
@@ -26,8 +29,8 @@ jobs:
           EOF
 
           pacman -Syu --noconfirm --noprogressbar || echo "Could not update packages"
-          chown -R builder ${{ github.event.client_payload.package }}
-          sudo -u builder makepkg --syncdeps --install --noconfirm --noprogressbar --dir ${{ github.event.client_payload.package }}
+          chown -R builder ${{ github.event.client_payload.package.path }}
+          sudo -u builder makepkg --syncdeps --install --noconfirm --noprogressbar --dir ${{ github.event.client_payload.package.path }}
       - name: Upload Artifact
         uses: actions/upload-artifact@v7
         with:
@@ -46,3 +49,46 @@ jobs:
             Server = https://github.com/${{ github.repository }}/latest/testing/
             ```
             Then after running `pacman -Sy` packages can be installed from it using `pacman -S package`. List available packages with `pacman -Sl testing`.
+      - name: Update repository
+        if: github.event.client_payload.ref == 'refs/heads/main'
+        run: |
+          cd ${{ github.event.client_payload.package.path }}
+          curl -Lo \
+          -H "Accept: application/vnd.github+json" \
+          -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
+          -H "X-GitHub-Api-Version: 2026-03-10" \
+          https://api.github.com/repos/${{ github.repository }}/releases/testing/assets/testing.db || \
+          echo "Could not download testing.db"
+          curl -Lo \
+          -H "Accept: application/vnd.github+json" \
+          -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
+          -H "X-GitHub-Api-Version: 2026-03-10" \
+          https://api.github.com/repos/${{ github.repository }}/releases/testing/assets/testing.file || \
+          echo "Could not download testing.files"
+
+          PACKAGE_FILE="$(ls "${{ github.event.client_payload.package.pkgname }}-*.pkg.tar.*")"
+          repo-add --prevent-downgrade testing.db "${PACKAGE_FILE}"
+          curl -L \
+          -X POST \
+          -H "Accept: application/vnd.github+json" \
+          -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
+          -H "X-GitHub-Api-Version: 2026-03-10" \
+          -H "Content-Type: application/octet-stream" \
+          "https://uploads.github.com/repos/${{ github.repository }}/releases/testing/assets?name=testing.db" \
+          --data-binary "@testing.db"
+          curl -L \
+          -X POST \
+          -H "Accept: application/vnd.github+json" \
+          -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
+          -H "X-GitHub-Api-Version: 2026-03-10" \
+          -H "Content-Type: application/octet-stream" \
+          "https://uploads.github.com/repos/${{ github.repository }}/releases/testing/assets?name=testing.file" \
+          --data-binary "@testing.file"
+          curl -L \
+          -X POST \
+          -H "Accept: application/vnd.github+json" \
+          -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
+          -H "X-GitHub-Api-Version: 2026-03-10" \
+          -H "Content-Type: application/octet-stream" \
+          "https://uploads.github.com/repos/${{ github.repository }}/releases/testing/assets?name=${PACKAGE_FILE}" \
+          --data-binary "@${PACKAGE_FILE}"

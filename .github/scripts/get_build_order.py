@@ -169,7 +169,15 @@ def main() -> None:
             if dependency in updated_packages and dependency not in packages_to_build:
                 packages_to_build.append(dependency)
 
-    print(json.dumps([p.path for p in packages_to_build]))
+    output = []
+    for package in packages_to_build:
+        output.append({
+            "path": package.path,
+            "pkgname": package.pkgname,
+            "arch": package.arch,
+        })
+
+    print(json.dumps(output))
 
 
 if __name__ == "__main__":
