@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   build_package:
-    name: Build Package ${{ github.event.client_payload.package.pkgname }}
+    name: Build Package ${{ github.event.client_payload.pkgname }}
     runs-on: ubuntu-latest
     container: ghcr.io/sharkwouter/repo-bootstrap-container:latest
     steps:
@@ -23,7 +23,7 @@ jobs:
         with:
           ref: ${{ github.event.client_payload.ref }}
           sparse-checkout: |
-            ${{ github.event.client_payload.package.path }}
+            ${{ github.event.client_payload.path }}
             repos.conf
       - name: Build Package
         run: |
@@ -34,13 +34,13 @@ jobs:
           EOF
 
           pacman -Syu --noconfirm --noprogressbar || echo "Could not update packages"
-          chown -R builder ${{ github.event.client_payload.package.path }}
-          cd ${{ github.event.client_payload.package.path }}
+          chown -R builder ${{ github.event.client_payload.path }}
+          cd ${{ github.event.client_payload.path }}
           sudo -u builder makepkg --syncdeps --install --noconfirm --noprogressbar
       - name: Upload Artifact
         uses: actions/upload-artifact@v7
         with:
-          path: ${{ github.event.client_payload.package }}
+          path: ${{ github.event.client_payload.path }}
       - name: Create release
         if: github.event.client_payload.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v3
@@ -58,7 +58,7 @@ jobs:
       - name: Update repository
         if: github.event.client_payload.ref == 'refs/heads/main'
         run: |
-          cd ${{ github.event.client_payload.package.path }}
+          cd ${{ github.event.client_payload.path }}
           curl -Lo \
           -H "Accept: application/vnd.github+json" \
           -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
@@ -72,7 +72,7 @@ jobs:
           https://api.github.com/repos/${{ github.repository }}/releases/testing/assets/testing.file || \
           echo "Could not download testing.files"
 
-          PACKAGE_FILE="$(ls "${{ github.event.client_payload.package.pkgname }}-*.pkg.tar.*")"
+          PACKAGE_FILE="$(ls "${{ github.event.client_payload.pkgname }}-*.pkg.tar.*")"
           repo-add --prevent-downgrade testing.db "${PACKAGE_FILE}"
           curl -L \
           -X POST \
