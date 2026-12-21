@@ -19,7 +19,7 @@ jobs:
         id: set-matrix
         run: |
           chown -R builder .
-          BUILD_LIST="$(sudo -u builder ./.github/scripts/get_build_order.py)"
+          BUILD_LIST="$(sudo -u builder GITHUB_REF="${GITHUB_REF}" ./.github/scripts/get_build_order.py)"
           if [ -z "${BUILD_LIST}" ]; then
             echo "Error: Unable to get build list"
             exit 1
