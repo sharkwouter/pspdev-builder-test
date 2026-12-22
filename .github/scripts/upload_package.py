@@ -42,7 +42,7 @@ def get_release_id(token: str) -> str:
         }
         response = requests.get(url=url, headers=headers, params=params)
         response.raise_for_status()
-        
+
         releases = response.json()
         for release in releases:
             if release["tag_name"] == RELEASE:
@@ -111,9 +111,13 @@ def download_db_files(token: str, release_assets: list[ReleaseAsset]) -> None:
 
 def get_package_files() -> list[str]:
     try:
-        result = subprocess.run(["makepkg", "--packagelist"], check=True, capture_output=True)
+        result = subprocess.run(
+            ["makepkg", "--packagelist"], check=True, capture_output=True
+        )
     except subprocess.CalledProcessError as e:
-        raise Exception(f"Getting package list failed with output:\n{e.stdout.decode("utf-8")}\nError:\n{e.stderr.decode("utf-8")}") from e
+        raise Exception(
+            f"Getting package list failed with output:\n{e.stdout.decode("utf-8")}\nError:\n{e.stderr.decode("utf-8")}"
+        ) from e
 
     packages = []
     for line in result.stdout.splitlines():
@@ -125,7 +129,12 @@ def update_repo_files(package_files: list[str]) -> None:
     subprocess.run(["repo-add", f"{RELEASE}.db.tar.gz", *package_files], check=True)
 
 
-def update_release(token: str, release_id: str, release_assets: list[ReleaseAsset], package_files: list[str]):
+def update_release(
+    token: str,
+    release_id: str,
+    release_assets: list[ReleaseAsset],
+    package_files: list[str],
+):
     headers_delete = {
         "Accept": "application/vnd.github+json",
         "X-GitHub-Api-Version": "2026-03-10",
@@ -143,31 +152,52 @@ def update_release(token: str, release_id: str, release_assets: list[ReleaseAsse
     # Upload packages
     for package in package_files:
         with open(package, "rb") as file:
-            response = requests.post(url=url_upload, headers=headers_upload, params={"name": package}, data=file.read())
+            response = requests.post(
+                url=url_upload,
+                headers=headers_upload,
+                params={"name": package},
+                data=file.read(),
+            )
             response.raise_for_status()
 
     # Remove database files
     for asset in release_assets:
         if asset.name in [f"{RELEASE}.db", f"{RELEASE}.files"]:
-            response = requests.delete(url=f"{url_delete}/{asset.asset_id}", headers=headers_delete)
+            response = requests.delete(
+                url=f"{url_delete}/{asset.asset_id}", headers=headers_delete
+            )
             response.raise_for_status()
 
     # Upload new database files
     with open(f"{RELEASE}.db.tar.gz", "rb") as file:
-        response = requests.post(url=url_upload, headers=headers_upload, params={"name": f"{RELEASE}.db"}, data=file.read())
-    
+        response = requests.post(
+            url=url_upload,
+            headers=headers_upload,
+            params={"name": f"{RELEASE}.db"},
+            data=file.read(),
+        )
+
     with open(f"{RELEASE}.files.tar.gz", "rb") as file:
-        response = requests.post(url=url_upload, headers=headers_upload, params={"name": f"{RELEASE}.files"}, data=file.read())
+        response = requests.post(
+            url=url_upload,
+            headers=headers_upload,
+            params={"name": f"{RELEASE}.files"},
+            data=file.read(),
+        )
 
     # Delete previous releases of packages
-    package_names = [get_package_name(p) for p in package_files]  # Get the package name of each package
+    package_names = [
+        get_package_name(p) for p in package_files
+    ]  # Get the package name of each package
     for asset in release_assets:
         if asset.name in package_files:
             continue
         if asset.name.endswith(".db") or asset.name.endswith(".files"):
             continue
         if get_package_name(file_name=asset.name) in package_names:
-            response = requests.delete(url=f"{url_delete}/{asset.asset_id}", headers=headers_delete)
+            response = requests.delete(
+                url=f"{url_delete}/{asset.asset_id}", headers=headers_delete
+            )
             response.raise_for_status()
 
 
@@ -196,10 +226,12 @@ def main() -> None:
     download_db_files(token=token, release_assets=release_assets)
     package_files = get_package_files()
     update_repo_files(package_files=package_files)
-    update_release(token=token, release_id=release_id, release_assets=release_assets, package_files=package_files)
-
-
-    
+    update_release(
+        token=token,
+        release_id=release_id,
+        release_assets=release_assets,
+        package_files=package_files,
+    )
 
 
 if __name__ == "__main__":
