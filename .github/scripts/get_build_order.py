@@ -29,7 +29,7 @@ class Package:
             and self.pkgrel == value.pkgrel
         )
 
-    def build_dependency_tree(self, packages: list["Package"]):
+    def build_dependency_tree(self, packages: list["Package"]) -> None:
         for depend in self.depends:
             for package in packages:
                 if depend == package.pkgname:
