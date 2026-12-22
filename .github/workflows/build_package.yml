@@ -58,5 +58,7 @@ jobs:
             Then after running `pacman -Sy` packages can be installed from it using `pacman -S package`. List available packages with `pacman -Sl testing`.
       - name: Update repository
         if: github.event.client_payload.ref == 'refs/heads/main'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           sudo -u builder --preserve-env ./.github/scripts/upload_package.py "${{ github.event.client_payload.path }}"
