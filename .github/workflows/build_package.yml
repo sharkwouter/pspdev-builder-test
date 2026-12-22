@@ -59,4 +59,4 @@ jobs:
       - name: Update repository
         if: github.event.client_payload.ref == 'refs/heads/main'
         run: |
-          sudo -u builder --preserve-env ./github/scripts/upload_package.py "${{ github.event.client_payload.path }}"
+          sudo -u builder --preserve-env ./.github/scripts/upload_package.py "${{ github.event.client_payload.path }}"
