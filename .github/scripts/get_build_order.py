@@ -133,7 +133,7 @@ def get_repo_packages() -> list[Package]:
 def get_package_paths() -> list[str]:
     package_paths = []
     for file_path in iglob(
-        "*/*/PKGBUILD", root_dir=os.getcwd(), recursive=True, include_hidden=False
+        "**/PKGBUILD", root_dir=os.getcwd(), recursive=True, include_hidden=False
     ):
         package_paths.append(os.path.dirname(file_path))
     return package_paths
