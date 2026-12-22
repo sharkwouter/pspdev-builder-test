@@ -24,7 +24,7 @@ jobs:
           ref: ${{ github.event.client_payload.ref }}
           sparse-checkout: |
             ${{ github.event.client_payload.path }}
-            repos.conf
+            .github/scripts/upload_package.py
       - name: Build Package
         run: |
           cat >> /etc/pacman.conf <<EOF
