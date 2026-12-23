@@ -30,9 +30,9 @@ jobs:
           cat >> /etc/pacman.conf <<EOF
           [testing]
           SigLevel = Optional TrustAll
-          Server = https://github.com/${{ github.repository }}/latest/testing/
+          Server = https://github.com/${{ github.repository }}/releases/download/testing/
           EOF
-          id alpm
+
           pacman -Syu --noconfirm --noprogressbar || echo "Could not update packages"
           chown -R builder ${{ github.event.client_payload.path }}
           cd ${{ github.event.client_payload.path }}
@@ -53,7 +53,7 @@ jobs:
             ```
             [testing]
             SigLevel = Optional TrustAll
-            Server = https://github.com/${{ github.repository }}/latest/testing/
+            Server = https://github.com/${{ github.repository }}/releases/download/testing/
             ```
             Then after running `pacman -Sy` packages can be installed from it using `pacman -S package`. List available packages with `pacman -Sl testing`.
       - name: Update repository

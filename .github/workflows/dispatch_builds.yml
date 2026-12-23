@@ -21,7 +21,7 @@ jobs:
           cat >> /etc/pacman.conf <<EOF
           [testing]
           SigLevel = Optional TrustAll
-          Server = https://github.com/${{ github.repository }}/latest/testing/
+          Server = https://github.com/${{ github.repository }}/releases/download/testing/
           EOF
 
           pacman -Syu --noconfirm --noprogressbar || echo "Could not update packages"
