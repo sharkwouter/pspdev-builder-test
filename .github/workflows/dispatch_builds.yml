@@ -18,6 +18,13 @@ jobs:
       - name: Generate Build List
         id: set-matrix
         run: |
+          cat >> /etc/pacman.conf <<EOF
+          [testing]
+          SigLevel = Optional TrustAll
+          Server = https://github.com/${{ github.repository }}/latest/testing/
+          EOF
+
+          pacman -Syu --noconfirm --noprogressbar || echo "Could not update packages"
           chown -R builder .
           BUILD_LIST="$(sudo -u builder --preserve-env ./.github/scripts/get_build_order.py)"
           if [ -z "${BUILD_LIST}" ]; then
